@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sayı Tahmin Oyunu</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 18px;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+        }
+        input[type="number"] {
+            font-size: 18px;
+            padding: 6px;
+            width: 100px;
+        }
+        button {
+            font-size: 18px;
+            padding: 8px 16px;
+            margin-left: 8px;
+            cursor: pointer;
+        }
+        #sonuc {
+            margin-top: 16px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        #deneme-sayisi {
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Sayı Tahmin Oyunu</h1>
+    <p>1 ile 50 arasında bir sayı tuttum. Tahmin et!</p>
+
+    <form id="tahmin-form" role="form" aria-label="Tahmin formu">
+        <label for="tahmin-input">Tahmininizi girin (1-50):</label>
+        <div>
+            <input type="number" id="tahmin-input" min="1" max="50" required aria-describedby="sonuc">
+            <button type="submit">Tahmin Et</button>
+        </div>
+    </form>
+
+    <div id="sonuc" role="alert" aria-live="assertive" aria-atomic="true"></div>
+    <p id="deneme-sayisi" aria-live="polite"></p>
+    <button id="yeniden-btn" style="display:none; margin-top: 12px;" aria-label="Yeni oyun başlat">Yeni Oyun</button>
+
+    <script>
+        let tutulanSayi = rastgeleSayi();
+        let denemeSayisi = 0;
+
+        function rastgeleSayi() {
+            return Math.floor(Math.random() * 50) + 1;
+        }
+
+        const form = document.getElementById('tahmin-form');
+        const input = document.getElementById('tahmin-input');
+        const sonucDiv = document.getElementById('sonuc');
+        const denemeP = document.getElementById('deneme-sayisi');
+        const yenidenBtn = document.getElementById('yeniden-btn');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const tahmin = parseInt(input.value, 10);
+
+            if (isNaN(tahmin) || tahmin < 1 || tahmin > 50) {
+                sonucDiv.textContent = 'Lütfen 1 ile 50 arasında bir sayı girin.';
+                input.focus();
+                return;
+            }
+
+            denemeSayisi++;
+
+            if (tahmin === tutulanSayi) {
+                sonucDiv.textContent = 'Tebrikler! Doğru bildiniz! Sayı ' + tutulanSayi + ' idi. ' + denemeSayisi + ' denemede buldunuz.';
+                input.disabled = true;
+                yenidenBtn.style.display = 'inline-block';
+                yenidenBtn.focus();
+            } else {
+                sonucDiv.textContent = 'Bulamadın, tekrar dene!';
+                denemeP.textContent = 'Deneme sayısı: ' + denemeSayisi;
+                input.value = '';
+                input.focus();
+            }
+        });
+
+        yenidenBtn.addEventListener('click', function() {
+            tutulanSayi = rastgeleSayi();
+            denemeSayisi = 0;
+            sonucDiv.textContent = '';
+            denemeP.textContent = '';
+            input.disabled = false;
+            input.value = '';
+            yenidenBtn.style.display = 'none';
+            input.focus();
+        });
+
+        // Sayfa yüklenince input'a odaklan
+        input.focus();
+    </script>
+</body>
+</html>
